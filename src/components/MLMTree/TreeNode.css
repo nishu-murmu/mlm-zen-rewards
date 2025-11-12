@@ -1,0 +1,114 @@
+.tree-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+/* Vertical connector line from parent to children */
+.tree-node-children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 30px;
+  background: #cbd5e1;
+  transform: translateX(-50%);
+}
+
+/* Children Container */
+.tree-node-children {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 30px;
+  position: relative;
+  width: auto;
+  min-width: max-content; /* Allow horizontal expansion */
+}
+
+/* Children List - Horizontal layout */
+.children-list {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  justify-content: flex-start;
+  flex-wrap: nowrap; /* Don't wrap - allow horizontal scroll */
+  position: relative;
+  padding-top: 30px;
+  min-width: max-content; /* Ensure children don't wrap */
+}
+
+/* Horizontal line connecting siblings */
+.children-list::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #cbd5e1;
+  z-index: 0;
+}
+
+/* Vertical line from horizontal line to each child */
+.children-list > .tree-node::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 2px;
+  height: 30px;
+  background: #cbd5e1;
+  transform: translateX(-50%);
+}
+
+/* Loading Placeholder */
+.loading-placeholder {
+  padding: 12px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  display: inline-block;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Remove old connector styles for root level */
+.tree-node[data-level='0'] > .tree-node-children::before {
+  display: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .children-list {
+    gap: 16px;
+    flex-wrap: wrap; /* Allow wrapping on mobile */
+    justify-content: center;
+  }
+
+  .tree-node-children {
+    margin-top: 20px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .children-list::before,
+  .children-list > .tree-node::before {
+    display: none; /* Hide connectors on mobile for clarity */
+  }
+}

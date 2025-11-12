@@ -1,0 +1,200 @@
+.node-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 220px;
+  max-width: 280px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.node-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.node-card.expanded {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+/* Expand/Collapse Button */
+.expand-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 1;
+}
+
+.expand-button:hover:not(:disabled) {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+}
+
+.expand-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.expand-button .icon {
+  font-size: 12px;
+  display: block;
+  line-height: 1;
+}
+
+.expand-button .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Node Content */
+.node-content {
+  flex: 1;
+  margin-right: 32px;
+}
+
+.node-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.node-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.status-active {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-badge.status-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Metadata */
+.node-metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metadata-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.metadata-label {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.metadata-value {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Node Level Indicator */
+.node-level-indicator {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Level-based color coding */
+.node-card.level-0 {
+  border-left: 4px solid #ef4444;
+}
+
+.node-card.level-1 {
+  border-left: 4px solid #f59e0b;
+}
+
+.node-card.level-2 {
+  border-left: 4px solid #10b981;
+}
+
+.node-card.level-3 {
+  border-left: 4px solid #3b82f6;
+}
+
+.node-card.level-4 {
+  border-left: 4px solid #8b5cf6;
+}
+
+/* Default for deeper levels */
+.node-card[class*='level-'] {
+  border-left: 4px solid #6b7280;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .node-card {
+    min-width: 180px;
+    max-width: 220px;
+    padding: 10px;
+  }
+
+  .node-name {
+    font-size: 14px;
+  }
+
+  .metadata-item {
+    font-size: 12px;
+  }
+}

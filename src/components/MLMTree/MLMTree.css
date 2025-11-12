@@ -1,0 +1,260 @@
+.mlm-tree-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f9fafb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Breadcrumb Navigation */
+.mlm-tree-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: white;
+  border-bottom: 2px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-item {
+  padding: 6px 12px;
+  background: #f3f4f6;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #3b82f6;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.breadcrumb-item:hover:not(:disabled) {
+  background: #3b82f6;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.breadcrumb-item:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.breadcrumb-home {
+  background: #3b82f6;
+  color: white;
+}
+
+.breadcrumb-home:hover {
+  background: #2563eb;
+}
+
+.breadcrumb-current {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.breadcrumb-separator {
+  color: #9ca3af;
+  font-size: 14px;
+  user-select: none;
+}
+
+/* Empty State */
+.mlm-tree-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 2px dashed #d1d5db;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px 0;
+  color: #111827;
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* Toolbar */
+.mlm-tree-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  background: white;
+  border-bottom: 2px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+/* Statistics Bar */
+.mlm-tree-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.stat-label {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: #111827;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tree Content */
+.mlm-tree-content {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  min-width: 0; /* Allow shrinking */
+}
+
+/* Root nodes container - allow horizontal expansion */
+.root-nodes {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: max-content; /* Prevent wrapping, allow horizontal scroll */
+}
+
+/* Scrollbar Styling */
+.mlm-tree-content::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.mlm-tree-content::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+.mlm-tree-content::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 6px;
+}
+
+.mlm-tree-content::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Controls */
+.mlm-tree-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f4f6;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.control-btn {
+  padding: 6px 12px;
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.control-btn:hover:not(:disabled) {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.control-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.control-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.zoom-level {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3b82f6;
+  min-width: 45px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-in,
+.zoom-out,
+.zoom-reset {
+  min-width: 40px;
+}
+
+.download-btn {
+  background: #10b981;
+  color: white;
+  border-color: #10b981;
+}
+
+.download-btn:hover:not(:disabled) {
+  background: #059669;
+  border-color: #059669;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .mlm-tree-stats {
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .stat-item {
+    font-size: 12px;
+  }
+
+  .mlm-tree-content {
+    padding: 16px;
+  }
+
+  .root-nodes {
+    gap: 16px;
+  }
+}
+
+/* Performance: GPU acceleration for smooth scrolling */
+.mlm-tree-content {
+  transform: translateZ(0);
+  will-change: transform;
+}
