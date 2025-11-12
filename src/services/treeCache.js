@@ -1,16 +1,9 @@
-import type { TreeNode, CacheEntry, CacheOptions } from '../types/tree.types';
-
 /**
  * LRU (Least Recently Used) Cache implementation for tree nodes
  * Automatically evicts least recently used items when max size is reached
  */
 export class TreeNodeCache {
-  private cache: Map<string, CacheEntry<TreeNode>>;
-  private accessOrder: string[];
-  private maxSize: number;
-  private ttl: number | undefined;
-
-  constructor(options: CacheOptions = { maxSize: 1000 }) {
+  constructor(options = { maxSize: 1000 }) {
     this.cache = new Map();
     this.accessOrder = [];
     this.maxSize = options.maxSize;
@@ -21,7 +14,7 @@ export class TreeNodeCache {
    * Get a node from cache
    * Updates access order for LRU tracking
    */
-  get(nodeId: string): TreeNode | undefined {
+  get(nodeId) {
     const entry = this.cache.get(nodeId);
 
     if (!entry) return undefined;
@@ -44,10 +37,10 @@ export class TreeNodeCache {
    * Set a node in cache
    * Evicts LRU item if cache is full
    */
-  set(nodeId: string, node: TreeNode): void {
+  set(nodeId, node) {
     // If item exists, update it
     if (this.cache.has(nodeId)) {
-      const entry = this.cache.get(nodeId)!;
+      const entry = this.cache.get(nodeId);
       entry.data = node;
       entry.timestamp = Date.now();
       this.updateAccessOrder(nodeId);
@@ -60,7 +53,7 @@ export class TreeNodeCache {
     }
 
     // Add new entry
-    const entry: CacheEntry<TreeNode> = {
+    const entry = {
       data: node,
       timestamp: Date.now(),
       accessCount: 0,
@@ -73,17 +66,17 @@ export class TreeNodeCache {
   /**
    * Set multiple nodes at once
    */
-  setMany(nodes: TreeNode[]): void {
+  setMany(nodes) {
     nodes.forEach((node) => this.set(node.id, node));
   }
 
   /**
    * Check if cache contains a node
    */
-  has(nodeId: string): boolean {
+  has(nodeId) {
     if (!this.cache.has(nodeId)) return false;
 
-    const entry = this.cache.get(nodeId)!;
+    const entry = this.cache.get(nodeId);
 
     // Check expiration
     if (this.ttl && Date.now() - entry.timestamp > this.ttl) {
@@ -97,7 +90,7 @@ export class TreeNodeCache {
   /**
    * Delete a specific node from cache
    */
-  delete(nodeId: string): boolean {
+  delete(nodeId) {
     const index = this.accessOrder.indexOf(nodeId);
     if (index > -1) {
       this.accessOrder.splice(index, 1);
@@ -108,14 +101,14 @@ export class TreeNodeCache {
   /**
    * Delete multiple nodes
    */
-  deleteMany(nodeIds: string[]): void {
+  deleteMany(nodeIds) {
     nodeIds.forEach((id) => this.delete(id));
   }
 
   /**
    * Clear entire cache
    */
-  clear(): void {
+  clear() {
     this.cache.clear();
     this.accessOrder = [];
   }
@@ -123,20 +116,14 @@ export class TreeNodeCache {
   /**
    * Get current cache size
    */
-  size(): number {
+  size() {
     return this.cache.size;
   }
 
   /**
    * Get cache statistics
    */
-  getStats(): {
-    size: number;
-    maxSize: number;
-    hitRate: number;
-    oldestEntry: number;
-    newestEntry: number;
-  } {
+  getStats() {
     let totalAccess = 0;
     let oldestTimestamp = Date.now();
     let newestTimestamp = 0;
@@ -161,14 +148,14 @@ export class TreeNodeCache {
   /**
    * Get all cached node IDs
    */
-  getAllIds(): string[] {
+  getAllIds() {
     return Array.from(this.cache.keys());
   }
 
   /**
    * Get all cached nodes
    */
-  getAllNodes(): TreeNode[] {
+  getAllNodes() {
     return Array.from(this.cache.values()).map((entry) => entry.data);
   }
 
@@ -176,7 +163,7 @@ export class TreeNodeCache {
    * Update the max cache size
    * Evicts items if new size is smaller than current size
    */
-  setMaxSize(newMaxSize: number): void {
+  setMaxSize(newMaxSize) {
     this.maxSize = newMaxSize;
 
     // Evict items if cache is now too large
@@ -188,10 +175,10 @@ export class TreeNodeCache {
   /**
    * Evict least recently used item
    */
-  private evictLRU(): void {
+  evictLRU() {
     if (this.accessOrder.length === 0) return;
 
-    const lruId = this.accessOrder.shift()!;
+    const lruId = this.accessOrder.shift();
     this.cache.delete(lruId);
   }
 
@@ -199,7 +186,7 @@ export class TreeNodeCache {
    * Update access order for LRU tracking
    * Moves item to end of order (most recently used)
    */
-  private updateAccessOrder(nodeId: string): void {
+  updateAccessOrder(nodeId) {
     const index = this.accessOrder.indexOf(nodeId);
     if (index > -1) {
       this.accessOrder.splice(index, 1);
@@ -210,15 +197,15 @@ export class TreeNodeCache {
   /**
    * Prune expired entries based on TTL
    */
-  pruneExpired(): number {
+  pruneExpired() {
     if (!this.ttl) return 0;
 
     let prunedCount = 0;
     const now = Date.now();
-    const idsToDelete: string[] = [];
+    const idsToDelete = [];
 
     this.cache.forEach((entry, nodeId) => {
-      if (now - entry.timestamp > this.ttl!) {
+      if (now - entry.timestamp > this.ttl) {
         idsToDelete.push(nodeId);
       }
     });
@@ -234,25 +221,25 @@ export class TreeNodeCache {
   /**
    * Get least recently used items (for debugging/testing)
    */
-  getLRUItems(count: number): string[] {
+  getLRUItems(count) {
     return this.accessOrder.slice(0, count);
   }
 
   /**
    * Get most recently used items (for debugging/testing)
    */
-  getMRUItems(count: number): string[] {
+  getMRUItems(count) {
     return this.accessOrder.slice(-count).reverse();
   }
 }
 
 // Singleton instance for global use
-let globalCacheInstance: TreeNodeCache | null = null;
+let globalCacheInstance = null;
 
 /**
  * Get or create the global cache instance
  */
-export function getGlobalCache(options?: CacheOptions): TreeNodeCache {
+export function getGlobalCache(options) {
   if (!globalCacheInstance) {
     globalCacheInstance = new TreeNodeCache(options || { maxSize: 1000 });
   }
@@ -262,6 +249,6 @@ export function getGlobalCache(options?: CacheOptions): TreeNodeCache {
 /**
  * Reset the global cache instance
  */
-export function resetGlobalCache(): void {
+export function resetGlobalCache() {
   globalCacheInstance = null;
 }

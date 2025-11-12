@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import type { TreeControlsProps } from '../../types/tree.types';
+import { h } from "preact";
+import { useState } from 'react';
 import './TreeControls.css';
 
 /**
  * TreeControls - Control panel for tree operations
  * Provides expand/collapse functionality and level controls
  */
-const TreeControls: React.FC<TreeControlsProps> = ({
+const TreeControls = ({
   onExpandAll,
   onCollapseAll,
   onExpandToLevel,

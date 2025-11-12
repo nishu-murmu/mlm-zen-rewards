@@ -1,19 +1,19 @@
-import React, { useState, useMemo } from 'react';
-import type { GeneratorConfig } from '../../types/tree.types';
-import { useTreeStore } from '../../stores/treeStore';
+import { h } from "preact";
+import { useState, useMemo } from 'react';
+import { useTreeStore } from '../../stores/treeStore.js';
 import {
   GENERATOR_PRESETS,
   estimateNodeCount,
   estimateMemoryUsage,
   validateConfig,
-} from '../../utils/treeDataGenerator';
+} from '../../utils/treeDataGenerator.js';
 import './DataGenerator.css';
 
-const DataGenerator: React.FC = () => {
+const DataGenerator = () => {
   const generateTree = useTreeStore((state) => state.generateTree);
   const clearTree = useTreeStore((state) => state.clearTree);
 
-  const [config, setConfig] = useState<GeneratorConfig>({
+  const [config, setConfig] = useState({
     rootNodes: 1,
     averageChildren: 5,
     maxDepth: 8,
@@ -34,17 +34,17 @@ const DataGenerator: React.FC = () => {
   const validation = useMemo(() => validateConfig(config), [config]);
 
   // Handle input changes
-  const handleChange = (field: keyof GeneratorConfig, value: number | boolean) => {
+  const handleChange = (field, value) => {
     setConfig((prev) => ({ ...prev, [field]: value }));
   };
 
   // Handle preset selection
-  const handlePresetClick = (presetConfig: GeneratorConfig) => {
+  const handlePresetClick = (presetConfig) => {
     setConfig(presetConfig);
   };
 
   // Handle generate button
-  const handleGenerate = async () => {
+  const handleGenerate = () => {
     if (!validation.valid) return;
 
     setIsGenerating(true);

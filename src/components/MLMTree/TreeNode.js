@@ -1,16 +1,16 @@
-import React, { memo, useCallback, useEffect } from 'react';
+import { h } from "preact";
+import { memo, useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
-import type { TreeNodeProps } from '../../types/tree.types';
-import { useTreeStore } from '../../stores/treeStore';
-import { lazyLoadChildren } from '../../stores/treeStore';
-import NodeCard from './NodeCard';
+import { useTreeStore } from '../../stores/treeStore.js';
+import { lazyLoadChildren } from '../../stores/treeStore.js';
+import NodeCard from './NodeCard.js';
 import './TreeNode.css';
 
 /**
  * TreeNode - Individual node component with lazy loading
  * Memoized to prevent unnecessary re-renders
  */
-const TreeNode: React.FC<TreeNodeProps> = memo(
+const TreeNode = memo(
   ({ nodeId, level, onExpand, onCollapse }) => {
     const node = useTreeStore((state) => state.getNode(nodeId));
     const isExpanded = useTreeStore((state) => state.isNodeExpanded(nodeId));

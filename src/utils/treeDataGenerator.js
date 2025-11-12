@@ -1,7 +1,5 @@
-import type { TreeNode, GeneratorConfig, GeneratorPreset } from '../types/tree.types';
-
 // Predefined presets for quick testing
-export const GENERATOR_PRESETS: GeneratorPreset[] = [
+export const GENERATOR_PRESETS = [
   {
     name: 'Small',
     description: '~100 nodes, 5 levels deep',
@@ -65,27 +63,27 @@ const LAST_NAMES = [
   'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin', 'Lee', 'Thompson', 'White',
 ];
 
-function generateRandomName(): string {
+function generateRandomName() {
   const firstName = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
   const lastName = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
   return `${firstName} ${lastName}`;
 }
 
-function generateRandomEmail(name: string): string {
+function generateRandomEmail(name) {
   const namePart = name.toLowerCase().replace(' ', '.');
   const domains = ['example.com', 'test.com', 'demo.com', 'sample.com'];
   const domain = domains[Math.floor(Math.random() * domains.length)];
   return `${namePart}@${domain}`;
 }
 
-function generateRandomPhone(): string {
+function generateRandomPhone() {
   const areaCode = Math.floor(Math.random() * 900) + 100;
   const prefix = Math.floor(Math.random() * 900) + 100;
   const lineNumber = Math.floor(Math.random() * 9000) + 1000;
   return `(${areaCode}) ${prefix}-${lineNumber}`;
 }
 
-function generateRandomDate(yearsBack: number = 5): string {
+function generateRandomDate(yearsBack = 5) {
   const now = new Date();
   const randomDays = Math.floor(Math.random() * (yearsBack * 365));
   const date = new Date(now.getTime() - randomDays * 24 * 60 * 60 * 1000);
@@ -94,11 +92,11 @@ function generateRandomDate(yearsBack: number = 5): string {
 
 // Create a single tree node
 function createNode(
-  id: string,
-  parentId: string | null,
-  level: number,
-  generateMetadata: boolean
-): TreeNode {
+  id,
+  parentId,
+  level,
+  generateMetadata
+) {
   const name = generateRandomName();
 
   return {
@@ -123,9 +121,9 @@ function createNode(
 
 // Calculate number of children with variance
 function calculateChildrenCount(
-  averageChildren: number,
-  childVariance: number
-): number {
+  averageChildren,
+  childVariance
+) {
   const variance = averageChildren * childVariance;
   const min = Math.max(0, averageChildren - variance);
   const max = averageChildren + variance;
@@ -134,8 +132,8 @@ function calculateChildrenCount(
 }
 
 // Generate MLM tree structure
-export function generateMLMTree(config: GeneratorConfig): TreeNode[] {
-  const nodes: TreeNode[] = [];
+export function generateMLMTree(config) {
+  const nodes = [];
   let nodeCounter = 0;
   const maxNodes = 100000; // Safety limit to prevent infinite loops
 
@@ -146,13 +144,13 @@ export function generateMLMTree(config: GeneratorConfig): TreeNode[] {
   }
 
   // BFS generation to control depth
-  const queue: Array<{ nodeId: string; currentDepth: number }> = nodes.map((n) => ({
+  const queue = nodes.map((n) => ({
     nodeId: n.id,
     currentDepth: 0,
   }));
 
   while (queue.length > 0 && nodeCounter < maxNodes) {
-    const { nodeId, currentDepth } = queue.shift()!;
+    const { nodeId, currentDepth } = queue.shift();
 
     // Stop if we've reached max depth
     if (currentDepth >= config.maxDepth) continue;
@@ -192,7 +190,7 @@ export function generateMLMTree(config: GeneratorConfig): TreeNode[] {
 }
 
 // Calculate total downline count for all nodes
-function calculateDownlines(nodes: TreeNode[]): void {
+function calculateDownlines(nodes) {
   // Create a map for quick lookup
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
 
@@ -216,7 +214,7 @@ function calculateDownlines(nodes: TreeNode[]): void {
 }
 
 // Estimate total nodes that will be generated
-export function estimateNodeCount(config: GeneratorConfig): number {
+export function estimateNodeCount(config) {
   let estimate = config.rootNodes;
   let currentLevelNodes = config.rootNodes;
 
@@ -232,7 +230,7 @@ export function estimateNodeCount(config: GeneratorConfig): number {
 }
 
 // Estimate memory usage
-export function estimateMemoryUsage(nodeCount: number): string {
+export function estimateMemoryUsage(nodeCount) {
   // Rough estimate: ~200 bytes per node
   const bytesPerNode = 200;
   const totalBytes = nodeCount * bytesPerNode;
@@ -244,12 +242,7 @@ export function estimateMemoryUsage(nodeCount: number): string {
 }
 
 // Calculate tree statistics
-export function calculateTreeStatistics(nodes: TreeNode[]): {
-  totalNodes: number;
-  maxDepth: number;
-  maxWidth: number;
-  avgChildren: number;
-} {
+export function calculateTreeStatistics(nodes) {
   if (nodes.length === 0) {
     return { totalNodes: 0, maxDepth: 0, maxWidth: 0, avgChildren: 0 };
   }
@@ -257,7 +250,7 @@ export function calculateTreeStatistics(nodes: TreeNode[]): {
   const maxDepth = Math.max(...nodes.map((n) => n.level));
 
   // Calculate max width (most nodes at any level)
-  const levelCounts = new Map<number, number>();
+  const levelCounts = new Map();
   nodes.forEach((node) => {
     levelCounts.set(node.level, (levelCounts.get(node.level) || 0) + 1);
   });
@@ -280,11 +273,8 @@ export function calculateTreeStatistics(nodes: TreeNode[]): {
 }
 
 // Validate generator config
-export function validateConfig(config: GeneratorConfig): {
-  valid: boolean;
-  errors: string[];
-} {
-  const errors: string[] = [];
+export function validateConfig(config) {
+  const errors = [];
 
   if (config.rootNodes < 1) errors.push('Root nodes must be at least 1');
   if (config.rootNodes > 10) errors.push('Root nodes cannot exceed 10');

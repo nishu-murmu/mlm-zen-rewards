@@ -1,0 +1,22 @@
+.mlm-tree-wrapper {
+  font-family: sans-serif;
+}
+
+.wrapper-layout {
+  display: flex;
+  gap: 1rem;
+}
+
+.wrapper-sidebar {
+  width: 300px;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.wrapper-main {
+  flex-grow: 1;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}

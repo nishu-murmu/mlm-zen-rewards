@@ -1,12 +1,12 @@
-import React, { memo } from 'react';
-import type { NodeCardProps } from '../../types/tree.types';
+import { h } from "preact";
+import { memo } from 'react';
 import './NodeCard.css';
 
 /**
  * NodeCard - Visual representation of a single tree node
  * Memoized to prevent unnecessary re-renders
  */
-const NodeCard: React.FC<NodeCardProps> = memo(
+const NodeCard = memo(
   ({ node, isExpanded, isLoading, hasChildren, onToggle }) => {
     const { name, metadata, level } = node;
 
@@ -15,7 +15,7 @@ const NodeCard: React.FC<NodeCardProps> = memo(
         className={`node-card level-${level} ${isExpanded ? 'expanded' : ''}`}
         onClick={(e) => {
           // Only toggle if clicking on the card itself, not the expand button
-          if (e.target === e.currentTarget || (e.target as HTMLElement).closest('.node-content')) {
+          if (e.target === e.currentTarget || e.target.closest('.node-content')) {
             onToggle();
           }
         }}
