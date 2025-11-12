@@ -20,6 +20,9 @@ importers:
       preact:
         specifier: ^10.22.0
         version: 10.27.2
+      preact-custom-element:
+        specifier: ^4.2.1
+        version: 4.6.0(preact@10.27.2)
       preact-router:
         specifier: ^4.1.2
         version: 4.1.2(preact@10.27.2)
@@ -356,6 +359,11 @@ packages:
   path-key@3.1.1:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
+
+  preact-custom-element@4.6.0:
+    resolution: {integrity: sha512-RhPMuFpEIsbpEwnF+MoRbddzX0y8AdLn1dSpJSbpc6Nx3aSAPXSW9t2xAqQyGfEH1sl/bcsi8Vf0XbvStUy/Ug==}
+    peerDependencies:
+      preact: '>= 10.25.0 || >=11.0.0-0'
 
   preact-router@4.1.2:
     resolution: {integrity: sha512-uICUaUFYh+XQ+6vZtQn1q+X6rSqwq+zorWOCLWPF5FAsQh3EJ+RsDQ9Ee+fjk545YWQHfUxhrBAaemfxEnMOUg==}
@@ -777,6 +785,10 @@ snapshots:
   path-exists@4.0.0: {}
 
   path-key@3.1.1: {}
+
+  preact-custom-element@4.6.0(preact@10.27.2):
+    dependencies:
+      preact: 10.27.2
 
   preact-router@4.1.2(preact@10.27.2):
     dependencies:
