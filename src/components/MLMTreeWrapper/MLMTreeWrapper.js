@@ -1,11 +1,12 @@
 import { h } from "preact";
-import { Router, Route } from 'preact-router';
-import DataGenerator from '../DataGenerator/DataGenerator.js';
-import ParentList from '../ParentList/ParentList.js';
-import MLMTree from '../MLMTree/MLMTree.js';
-import TreeControls from '../MLMTree/TreeControls.js';
-import { useTreeStore } from '../../stores/treeStore.js';
-import './MLMTreeWrapper.css';
+import React from "react";
+import { Router, Route } from "preact-router";
+import DataGenerator from "../DataGenerator/DataGenerator.js";
+import ParentList from "../ParentList/ParentList.js";
+import MLMTree from "../MLMTree/MLMTree.js";
+import TreeControls from "../MLMTree/TreeControls.js";
+import { useTreeStore } from "../../stores/treeStore.js";
+import "./MLMTreeWrapper.css";
 
 const MLMTreeWrapper = () => {
   return (
@@ -30,7 +31,7 @@ const MainView = () => (
 );
 
 const TreeView = ({ parentId }) => {
-  const { expandToLevel, collapseAll, statistics } = useTreeStore(state => ({
+  const { expandToLevel, collapseAll, statistics } = useTreeStore((state) => ({
     expandToLevel: state.expandToLevel,
     collapseAll: state.collapseAll,
     statistics: state.statistics,
