@@ -1,9 +1,9 @@
 import { h } from "preact";
-import { useCallback, useEffect, useState, useRef } from 'react';
-import html2canvas from 'html2canvas';
-import { useTreeStore } from '../../stores/treeStore.js';
-import TreeNode from './TreeNode.js';
-import './MLMTree.css';
+import { useCallback, useEffect, useState, useRef } from "react";
+import html2canvas from "html2canvas";
+import { useTreeStore } from "../../stores/treeStore.js";
+import TreeNode from "./TreeNode.js";
+import "./MLMTree.css";
 
 const MLMTree = ({ parentId, onNodeClick }) => {
   const [zoom, setZoom] = useState(1);
@@ -15,14 +15,14 @@ const MLMTree = ({ parentId, onNodeClick }) => {
     collapseNode,
     statistics,
     setActiveParent,
-    activeParentId
-  } = useTreeStore(state => ({
+    activeParentId,
+  } = useTreeStore((state) => ({
     rootIds: state.rootIds,
     expandNode: state.expandNode,
     collapseNode: state.collapseNode,
     statistics: state.statistics,
     setActiveParent: state.setActiveParent,
-    activeParentId: state.activeParentId
+    activeParentId: state.activeParentId,
   }));
 
   // Set the active parent when the component mounts or parentId changes
@@ -32,40 +32,53 @@ const MLMTree = ({ parentId, onNodeClick }) => {
     }
   }, [parentId, setActiveParent, activeParentId]);
 
-  const handleExpand = useCallback((nodeId) => {
-    expandNode(nodeId);
-    if (onNodeClick) {
-      const node = useTreeStore.getState().getNode(nodeId);
-      if (node) onNodeClick(node);
-    }
-  }, [expandNode, onNodeClick]);
+  const getNode = useTreeStore((s) => s.getNode);
+  const handleExpand = useCallback(
+    (nodeId) => {
+      expandNode(nodeId);
+      if (onNodeClick) {
+        const node = getNode(nodeId);
+        if (node) onNodeClick(node);
+      }
+    },
+    [expandNode, onNodeClick, getNode]
+  );
 
-  const handleCollapse = useCallback((nodeId) => {
-    collapseNode(nodeId);
-  }, [collapseNode]);
+  const handleCollapse = useCallback(
+    (nodeId) => {
+      collapseNode(nodeId);
+    },
+    [collapseNode]
+  );
 
-  const handleZoomIn = useCallback(() => setZoom(z => Math.min(z + 0.1, 3)), []);
-  const handleZoomOut = useCallback(() => setZoom(z => Math.max(z - 0.1, 0.3)), []);
+  const handleZoomIn = useCallback(
+    () => setZoom((z) => Math.min(z + 0.1, 3)),
+    []
+  );
+  const handleZoomOut = useCallback(
+    () => setZoom((z) => Math.max(z - 0.1, 0.3)),
+    []
+  );
   const handleZoomReset = useCallback(() => setZoom(1), []);
 
   const handleDownloadImage = useCallback(async () => {
     if (!treeContentRef.current) return;
     const originalZoom = zoom;
     setZoom(1);
-    await new Promise(res => setTimeout(res, 100));
+    await new Promise((res) => setTimeout(res, 100));
     try {
       const canvas = await html2canvas(treeContentRef.current, {
-        backgroundColor: '#f9fafb',
+        backgroundColor: "#f9fafb",
         scale: 2,
         logging: false,
       });
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.download = `mlm-tree-${new Date().getTime()}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = canvas.toDataURL("image/png");
       link.click();
     } catch (error) {
-      console.error('Failed to download image:', error);
-      alert('Failed to download image.');
+      console.error("Failed to download image:", error);
+      alert("Failed to download image.");
     } finally {
       setZoom(originalZoom);
     }
@@ -89,11 +102,15 @@ const MLMTree = ({ parentId, onNodeClick }) => {
           {/* Statistics Display */}
           <div className="stat-item">
             <span className="stat-label">Total Nodes:</span>
-            <span className="stat-value">{statistics.totalNodes.toLocaleString()}</span>
+            <span className="stat-value">
+              {statistics.totalNodes.toLocaleString()}
+            </span>
           </div>
           <div className="stat-item">
             <span className="stat-label">Loaded:</span>
-            <span className="stat-value">{statistics.loadedNodes.toLocaleString()}</span>
+            <span className="stat-value">
+              {statistics.loadedNodes.toLocaleString()}
+            </span>
           </div>
           <div className="stat-item">
             <span className="stat-label">Expanded:</span>
@@ -107,9 +124,13 @@ const MLMTree = ({ parentId, onNodeClick }) => {
         <div className="mlm-tree-controls">
           {/* Zoom and Download Controls */}
           <div className="zoom-controls">
-            <button onClick={handleZoomOut} disabled={zoom <= 0.3}>🔍−</button>
+            <button onClick={handleZoomOut} disabled={zoom <= 0.3}>
+              🔍−
+            </button>
             <span>{Math.round(zoom * 100)}%</span>
-            <button onClick={handleZoomIn} disabled={zoom >= 3}>🔍+</button>
+            <button onClick={handleZoomIn} disabled={zoom >= 3}>
+              🔍+
+            </button>
             <button onClick={handleZoomReset}>↺</button>
           </div>
           <button onClick={handleDownloadImage}>📥 Download</button>
@@ -118,7 +139,7 @@ const MLMTree = ({ parentId, onNodeClick }) => {
       <div className="mlm-tree-content" ref={treeContentRef}>
         <div
           className="root-nodes"
-          style={{ transform: `scale(${zoom})`, transformOrigin: 'top left' }}
+          style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
         >
           {rootIds.map((rootId) => (
             <TreeNode

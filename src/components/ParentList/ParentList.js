@@ -1,15 +1,14 @@
 import { h } from "preact";
 import { useTreeStore } from '../../stores/treeStore.js';
-import { route } from 'preact-router';
 import './ParentList.css';
 
-const ParentList = () => {
+const ParentList = ({ onSelectParent }) => {
   const parentNodes = useTreeStore((state) => state.parentNodes);
   const setActiveParent = useTreeStore((state) => state.setActiveParent);
 
   const handleParentClick = (parentId) => {
     setActiveParent(parentId);
-    route(`/tree/${parentId}`);
+    if (onSelectParent) onSelectParent(parentId);
   };
 
   if (parentNodes.length === 0) {

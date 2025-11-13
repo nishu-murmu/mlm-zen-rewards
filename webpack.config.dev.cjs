@@ -17,7 +17,6 @@ module.exports = {
     hot: true,
     open: true,
     port: 3000,
-    historyApiFallback: true,
   },
   module: {
     rules: [
@@ -46,6 +45,8 @@ module.exports = {
       react: 'preact/compat',
       'react-dom': 'preact/compat',
       'react-dom/test-utils': 'preact/test-utils',
+      'react/jsx-runtime': 'preact/jsx-runtime',
+      'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
     },
   },
   plugins: [

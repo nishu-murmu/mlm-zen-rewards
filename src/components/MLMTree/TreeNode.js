@@ -1,10 +1,10 @@
 import { h } from "preact";
-import { memo, useCallback, useEffect } from 'react';
-import { useInView } from 'react-intersection-observer';
-import { useTreeStore } from '../../stores/treeStore.js';
-import { lazyLoadChildren } from '../../stores/treeStore.js';
-import NodeCard from './NodeCard.js';
-import './TreeNode.css';
+import { memo, useCallback, useEffect } from "react";
+import { useInView } from "react-intersection-observer";
+import { useTreeStore } from "../../stores/treeStore.js";
+import { lazyLoadChildren } from "../../stores/treeStore.js";
+import NodeCard from "./NodeCard.js";
+import "./TreeNode.css";
 
 /**
  * TreeNode - Individual node component with lazy loading
@@ -30,20 +30,20 @@ const TreeNode = memo(
     const childrenLoaded = useTreeStore((state) => {
       if (!node || childIds.length === 0) return true;
       // Check if at least one child is loaded
-      return childIds.some(childId => state.nodes.has(childId));
+      return childIds.some((childId) => state.nodes.has(childId));
     });
 
     // Lazy load children when node comes into view and is expanded
-    useEffect(() => {
-      if (inView && isExpanded && !childrenLoaded && childIds.length > 0) {
-        // Load children
-        lazyLoadChildren(nodeId).then((loadedChildren) => {
-          if (loadedChildren.length > 0) {
-            addNodes(loadedChildren);
-          }
-        });
-      }
-    }, [inView, isExpanded, childrenLoaded, childIds.length, nodeId, addNodes]);
+    // useEffect(() => {
+    //   if (inView && isExpanded && !childrenLoaded && childIds.length > 0) {
+    //     // Load children
+    //     lazyLoadChildren(nodeId).then((loadedChildren) => {
+    //       if (loadedChildren.length > 0) {
+    //         addNodes(loadedChildren);
+    //       }
+    //     });
+    //   }
+    // }, [inView, isExpanded, childrenLoaded, childIds.length, nodeId, addNodes]);
 
     // Handle toggle
     const handleToggle = useCallback(() => {
@@ -61,7 +61,12 @@ const TreeNode = memo(
     const hasChildren = node.childrenIds.length > 0;
 
     return (
-      <div className="tree-node" ref={ref} data-node-id={nodeId} data-level={level}>
+      <div
+        className="tree-node"
+        ref={ref}
+        data-node-id={nodeId}
+        data-level={level}
+      >
         {/* Node Card */}
         <NodeCard
           node={node}
@@ -105,6 +110,6 @@ const TreeNode = memo(
   }
 );
 
-TreeNode.displayName = 'TreeNode';
+TreeNode.displayName = "TreeNode";
 
 export default TreeNode;
