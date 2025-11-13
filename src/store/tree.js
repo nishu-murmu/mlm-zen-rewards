@@ -1,30 +1,33 @@
-import { calculateTreeStatistics } from '../utils/treeStats.js';
-import { getGlobalCache } from '../services/treeCache.js';
-import { dummyNodes } from '../data/dummyTree.js';
+import { calculateTreeStatistics } from "../utils/treeStats.js";
+import { getGlobalCache } from "../services/treeCache.js";
+import { dummyNodes } from "../data/dummyTree.js";
 
 // Action types
 export const types = {
-  SET_ACTIVE_PARENT: 'tree/SET_ACTIVE_PARENT',
-  SET_NODES: 'tree/SET_NODES',
-  ADD_NODES: 'tree/ADD_NODES',
-  EXPAND_NODE: 'tree/EXPAND_NODE',
-  COLLAPSE_NODE: 'tree/COLLAPSE_NODE',
-  EXPAND_TO_LEVEL: 'tree/EXPAND_TO_LEVEL',
-  COLLAPSE_ALL: 'tree/COLLAPSE_ALL',
-  SELECT_NODE: 'tree/SELECT_NODE',
-  CLEAR_TREE: 'tree/CLEAR_TREE',
-  UPDATE_STATISTICS: 'tree/UPDATE_STATISTICS',
-  SET_PARENT_NODES: 'tree/SET_PARENT_NODES',
-  INIT_DUMMY: 'tree/INIT_DUMMY',
-  LOAD_CHILDREN_REQUEST: 'tree/LOAD_CHILDREN_REQUEST',
-  LOAD_CHILDREN_START: 'tree/LOAD_CHILDREN_START',
-  LOAD_CHILDREN_FINISH: 'tree/LOAD_CHILDREN_FINISH',
-  SET_TREE_STATE: 'tree/SET_TREE_STATE',
+  SET_ACTIVE_PARENT: "tree/SET_ACTIVE_PARENT",
+  SET_NODES: "tree/SET_NODES",
+  ADD_NODES: "tree/ADD_NODES",
+  EXPAND_NODE: "tree/EXPAND_NODE",
+  COLLAPSE_NODE: "tree/COLLAPSE_NODE",
+  EXPAND_TO_LEVEL: "tree/EXPAND_TO_LEVEL",
+  COLLAPSE_ALL: "tree/COLLAPSE_ALL",
+  SELECT_NODE: "tree/SELECT_NODE",
+  CLEAR_TREE: "tree/CLEAR_TREE",
+  UPDATE_STATISTICS: "tree/UPDATE_STATISTICS",
+  SET_PARENT_NODES: "tree/SET_PARENT_NODES",
+  INIT_DUMMY: "tree/INIT_DUMMY",
+  LOAD_CHILDREN_REQUEST: "tree/LOAD_CHILDREN_REQUEST",
+  LOAD_CHILDREN_START: "tree/LOAD_CHILDREN_START",
+  LOAD_CHILDREN_FINISH: "tree/LOAD_CHILDREN_FINISH",
+  SET_TREE_STATE: "tree/SET_TREE_STATE",
 };
 
 // Actions
 export const actions = {
-  setActiveParent: (parentId) => ({ type: types.SET_ACTIVE_PARENT, payload: parentId }),
+  setActiveParent: (parentId) => ({
+    type: types.SET_ACTIVE_PARENT,
+    payload: parentId,
+  }),
   setNodes: (nodes) => ({ type: types.SET_NODES, payload: nodes }),
   addNodes: (nodes) => ({ type: types.ADD_NODES, payload: nodes }),
   expandNode: (nodeId) => ({ type: types.EXPAND_NODE, payload: nodeId }),
@@ -36,7 +39,10 @@ export const actions = {
   updateStatistics: () => ({ type: types.UPDATE_STATISTICS }),
   setParentNodes: (nodes) => ({ type: types.SET_PARENT_NODES, payload: nodes }),
   initDummy: () => ({ type: types.INIT_DUMMY }),
-  loadChildren: (nodeId) => ({ type: types.LOAD_CHILDREN_REQUEST, payload: nodeId }),
+  loadChildren: (nodeId) => ({
+    type: types.LOAD_CHILDREN_REQUEST,
+    payload: nodeId,
+  }),
 };
 
 // Initial state
@@ -56,28 +62,60 @@ const initialState = {
     maxWidth: 0,
     loadedNodes: 0,
     expandedNodes: 0,
-    estimatedMemory: '0 KB',
+    estimatedMemory: "0 KB",
   },
 };
 
 // Reducer helpers
 function computeStatistics(state) {
-  const cache = getGlobalCache();
-  const parentNode = cache.get(state.activeParentId);
-  const allNodesInTree = parentNode ? [parentNode, ...getAllDescendants(parentNode.id, cache)] : [];
-  const stats = calculateTreeStatistics(allNodesInTree);
-  const loadedNodes = state.nodes.size;
-  const expandedNodes = state.expandedNodes.size;
+  if (!state) {
+    return {
+      totalNodes: 0,
+      maxDepth: 0,
+      maxWidth: 0,
+      loadedNodes: 0,
+      expandedNodes: 0,
+      estimatedMemory: "0 KB",
+    };
+  }
+  const cache = getGlobalCache?.();
+  if (!cache) {
+    return {
+      totalNodes: 0,
+      maxDepth: 0,
+      maxWidth: 0,
+      loadedNodes: 0,
+      expandedNodes: 0,
+      estimatedMemory: "0 KB",
+    };
+  }
+  const parentNode =
+    state.activeParentId != null ? cache.get(state.activeParentId) : undefined;
+  const allNodesInTree = parentNode
+    ? [parentNode, ...getAllDescendants(parentNode.id, cache)]
+    : [];
+  const stats = calculateTreeStatistics?.(allNodesInTree) || {
+    totalNodes: 0,
+    maxDepth: 0,
+    maxWidth: 0,
+  };
+  const loadedNodes =
+    state.nodes && typeof state.nodes.size === "number" ? state.nodes.size : 0;
+  const expandedNodes =
+    state.expandedNodes && typeof state.expandedNodes.size === "number"
+      ? state.expandedNodes.size
+      : 0;
   const bytesPerNode = 200;
   const totalBytes = loadedNodes * bytesPerNode;
   let estimatedMemory;
   if (totalBytes < 1024) estimatedMemory = `${totalBytes} B`;
-  else if (totalBytes < 1024 * 1024) estimatedMemory = `${(totalBytes / 1024).toFixed(1)} KB`;
+  else if (totalBytes < 1024 * 1024)
+    estimatedMemory = `${(totalBytes / 1024).toFixed(1)} KB`;
   else estimatedMemory = `${(totalBytes / (1024 * 1024)).toFixed(1)} MB`;
   return {
-    totalNodes: stats.totalNodes,
-    maxDepth: stats.maxDepth,
-    maxWidth: stats.maxWidth,
+    totalNodes: stats.totalNodes ?? 0,
+    maxDepth: stats.maxDepth ?? 0,
+    maxWidth: stats.maxWidth ?? 0,
     loadedNodes,
     expandedNodes,
     estimatedMemory,
@@ -85,9 +123,11 @@ function computeStatistics(state) {
 }
 
 export function treeReducer(state = initialState, action) {
+  if (!state) state = initialState;
+  if (!action) return state;
   switch (action.type) {
     case types.SET_ACTIVE_PARENT: {
-      const parentId = action.payload;
+      const parentId = action.payload ?? null;
       const newState = {
         ...state,
         nodes: new Map(),
@@ -99,49 +139,78 @@ export function treeReducer(state = initialState, action) {
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.SET_NODES: {
-      const nodes = action.payload;
-      const nodesMap = new Map(nodes.map((n) => [n.id, n]));
-      const rootIds = nodes.filter((n) => n.parentId === null).map((n) => n.id);
-      const cache = getGlobalCache();
-      cache.setMany(nodes);
+      const nodes = Array.isArray(action.payload) ? action.payload : [];
+      const nodesMap = new Map(nodes?.map?.((n) => [n?.id, n]) ?? []);
+      const rootIds =
+        nodes?.filter?.((n) => n && n.parentId === null).map((n) => n.id) ?? [];
+      const cache = getGlobalCache?.();
+      cache?.setMany?.(nodes);
       const initialExpanded = new Set();
-      nodes.forEach((node) => {
-        if (node.level < state.initialLevelsToShow) initialExpanded.add(node.id);
+      nodes?.forEach?.((node) => {
+        if (
+          node != null &&
+          typeof node.level === "number" &&
+          state.initialLevelsToShow != null &&
+          node.level < state.initialLevelsToShow
+        )
+          initialExpanded.add(node.id);
       });
-      const newState = { ...state, nodes: nodesMap, rootIds, expandedNodes: initialExpanded };
+      const newState = {
+        ...state,
+        nodes: nodesMap,
+        rootIds,
+        expandedNodes: initialExpanded,
+      };
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.ADD_NODES: {
-      const nodes = action.payload;
-      const nodesMap = new Map(state.nodes);
-      nodes.forEach((n) => nodesMap.set(n.id, n));
-      const rootIds = [...state.rootIds];
-      nodes.filter((n) => n.parentId === null).forEach((root) => {
-        if (!rootIds.includes(root.id)) rootIds.push(root.id);
+      const nodes = Array.isArray(action.payload) ? action.payload : [];
+      const nodesMap = new Map(state.nodes ? state.nodes : []);
+      nodes?.forEach?.((n) => {
+        if (n != null && n.id != null) nodesMap.set(n.id, n);
       });
-      const cache = getGlobalCache();
-      cache.setMany(nodes);
+      const rootIds = Array.isArray(state.rootIds) ? [...state.rootIds] : [];
+      nodes
+        ?.filter?.((n) => n && n.parentId === null)
+        ?.forEach?.((root) => {
+          if (root != null && root.id != null && !rootIds.includes(root.id))
+            rootIds.push(root.id);
+        });
+      const cache = getGlobalCache?.();
+      cache?.setMany?.(nodes);
       const newState = { ...state, nodes: nodesMap, rootIds };
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.EXPAND_NODE: {
-      const expandedNodes = new Set(state.expandedNodes);
-      expandedNodes.add(action.payload);
+      const expandedNodes = new Set(
+        state.expandedNodes ? state.expandedNodes : []
+      );
+      if (action.payload != null) expandedNodes.add(action.payload);
       const newState = { ...state, expandedNodes };
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.COLLAPSE_NODE: {
-      const expandedNodes = new Set(state.expandedNodes);
-      expandedNodes.delete(action.payload);
+      const expandedNodes = new Set(
+        state.expandedNodes ? state.expandedNodes : []
+      );
+      if (action.payload != null) expandedNodes.delete(action.payload);
       const newState = { ...state, expandedNodes };
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.EXPAND_TO_LEVEL: {
-      const level = action.payload;
+      const level = typeof action.payload === "number" ? action.payload : 0;
       const nodesToExpand = new Set();
-      state.nodes.forEach((node) => {
-        if (node.level < level) nodesToExpand.add(node.id);
-      });
+      if (state.nodes) {
+        state.nodes.forEach?.((node) => {
+          if (
+            node != null &&
+            typeof node.level === "number" &&
+            node.level < level &&
+            node.id != null
+          )
+            nodesToExpand.add(node.id);
+        });
+      }
       const newState = { ...state, expandedNodes: nodesToExpand };
       return { ...newState, statistics: computeStatistics(newState) };
     }
@@ -150,11 +219,11 @@ export function treeReducer(state = initialState, action) {
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.SELECT_NODE: {
-      return { ...state, selectedNode: action.payload };
+      return { ...state, selectedNode: action.payload ?? null };
     }
     case types.CLEAR_TREE: {
-      const cache = getGlobalCache();
-      cache.clear();
+      const cache = getGlobalCache?.();
+      cache?.clear?.();
       const newState = {
         ...state,
         nodes: new Map(),
@@ -168,22 +237,42 @@ export function treeReducer(state = initialState, action) {
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.SET_PARENT_NODES: {
-      return { ...state, parentNodes: action.payload };
+      return {
+        ...state,
+        parentNodes: Array.isArray(action.payload) ? action.payload : [],
+      };
     }
     case types.SET_TREE_STATE: {
+      if (
+        !action.payload ||
+        !Array.isArray(action.payload.nodes) ||
+        !Array.isArray(action.payload.rootIds) ||
+        !Array.isArray(action.payload.expandedNodes)
+      ) {
+        return state;
+      }
       const { nodes, rootIds, expandedNodes } = action.payload;
-      const nodesMap = new Map(nodes.map((n) => [n.id, n]));
-      const newState = { ...state, nodes: nodesMap, rootIds, expandedNodes: new Set(expandedNodes) };
+      const nodesMap = new Map(nodes?.map?.((n) => [n?.id, n]) ?? []);
+      const newState = {
+        ...state,
+        nodes: nodesMap,
+        rootIds,
+        expandedNodes: new Set(expandedNodes),
+      };
       return { ...newState, statistics: computeStatistics(newState) };
     }
     case types.LOAD_CHILDREN_START: {
-      const loadingNodes = new Set(state.loadingNodes);
-      loadingNodes.add(action.payload);
+      const loadingNodes = new Set(
+        state.loadingNodes ? state.loadingNodes : []
+      );
+      if (action.payload != null) loadingNodes.add(action.payload);
       return { ...state, loadingNodes };
     }
     case types.LOAD_CHILDREN_FINISH: {
-      const loadingNodes = new Set(state.loadingNodes);
-      loadingNodes.delete(action.payload);
+      const loadingNodes = new Set(
+        state.loadingNodes ? state.loadingNodes : []
+      );
+      if (action.payload != null) loadingNodes.delete(action.payload);
       return { ...state, loadingNodes };
     }
     case types.UPDATE_STATISTICS: {
@@ -195,24 +284,34 @@ export function treeReducer(state = initialState, action) {
 }
 
 // Sagas
-import { put, takeEvery, select, call, all } from 'redux-saga/effects';
+import { put, takeEvery, select, call, all } from "redux-saga/effects";
 
 export function* initDummySaga() {
-  const cache = getGlobalCache();
-  cache.clear();
-  cache.setMany(dummyNodes);
-  const parentNodes = dummyNodes.filter((n) => n.parentId === null);
+  const cache = getGlobalCache?.();
+  cache?.clear?.();
+  cache?.setMany?.(dummyNodes);
+  const parentNodes = Array.isArray(dummyNodes)
+    ? dummyNodes.filter((n) => n && n.parentId === null)
+    : [];
   yield put(actions.setParentNodes(parentNodes));
   yield put(actions.setActiveParent(null));
   yield put(actions.updateStatistics());
 }
 
 export function* expandNodeSaga(action) {
+  if (
+    !action ||
+    typeof action.payload === "undefined" ||
+    action.payload === null
+  )
+    return;
   const nodeId = action.payload;
-  const state = yield select((s) => s.tree);
-  const node = state.nodes.get(nodeId);
-  if (node && node.childrenIds.length > 0) {
-    const hasLoadedChildren = node.childrenIds.some((childId) => state.nodes.has(childId));
+  const state = yield select((s) => s?.tree ?? {});
+  const node = state.nodes?.get?.(nodeId);
+  if (node && Array.isArray(node.childrenIds) && node.childrenIds.length > 0) {
+    const hasLoadedChildren = node.childrenIds.some?.((childId) =>
+      state.nodes?.has?.(childId)
+    );
     if (!hasLoadedChildren) {
       yield put(actions.loadChildren(nodeId));
     }
@@ -220,32 +319,46 @@ export function* expandNodeSaga(action) {
 }
 
 export function* loadChildrenSaga(action) {
+  if (
+    !action ||
+    typeof action.payload === "undefined" ||
+    action.payload === null
+  )
+    return;
   const nodeId = action.payload;
-  const state = yield select((s) => s.tree);
-  if (state.loadingNodes.has(nodeId)) return;
+  const state = yield select((s) => s?.tree ?? {});
+  if (state.loadingNodes?.has?.(nodeId)) return;
   yield put({ type: types.LOAD_CHILDREN_START, payload: nodeId });
   const children = yield call(lazyLoadChildren, nodeId);
-  if (children && children.length > 0) {
+  if (Array.isArray(children) && children.length > 0) {
     yield put(actions.addNodes(children));
   }
   yield put({ type: types.LOAD_CHILDREN_FINISH, payload: nodeId });
 }
 
 export function* setActiveParentSaga(action) {
-  const parentId = action.payload;
-  const cache = getGlobalCache();
-  const initialLevelsToShow = yield select((s) => s.tree.initialLevelsToShow);
+  const parentId = action?.payload ?? null;
+  const cache = getGlobalCache?.();
+  const initialLevelsToShow = yield select(
+    (s) => s?.tree?.initialLevelsToShow ?? 1
+  );
 
-  if (!parentId) {
+  if (parentId === null || parentId === undefined) {
     // Clear current tree state
-    yield put({ type: types.SET_TREE_STATE, payload: { nodes: [], rootIds: [], expandedNodes: [] } });
+    yield put({
+      type: types.SET_TREE_STATE,
+      payload: { nodes: [], rootIds: [], expandedNodes: [] },
+    });
     yield put(actions.updateStatistics());
     return;
   }
 
-  const parentNode = cache.get(parentId);
+  const parentNode = cache?.get?.(parentId);
   if (!parentNode) {
-    yield put({ type: types.SET_TREE_STATE, payload: { nodes: [], rootIds: [], expandedNodes: [] } });
+    yield put({
+      type: types.SET_TREE_STATE,
+      payload: { nodes: [], rootIds: [], expandedNodes: [] },
+    });
     yield put(actions.updateStatistics());
     return;
   }
@@ -255,14 +368,21 @@ export function* setActiveParentSaga(action) {
 
   const getInitialChildren = (pId, level) => {
     if (level >= initialLevelsToShow) return;
-    const parent = cache.get(pId);
-    if (parent && parent.childrenIds) {
+    const parent = cache?.get?.(pId);
+    if (parent && Array.isArray(parent.childrenIds)) {
       parent.childrenIds.forEach((childId) => {
-        const childNode = cache.get(childId);
+        const childNode = cache?.get?.(childId);
         if (childNode) {
           nodesToLoad.push(childNode);
-          if (childNode.level < initialLevelsToShow) initialExpanded.add(childNode.id);
-          getInitialChildren(childId, childNode.level + 1);
+          if (
+            typeof childNode.level === "number" &&
+            childNode.level < initialLevelsToShow
+          )
+            initialExpanded.add(childNode.id);
+          getInitialChildren(
+            childId,
+            (typeof childNode.level === "number" ? childNode.level : 0) + 1
+          );
         }
       });
     }
@@ -272,7 +392,11 @@ export function* setActiveParentSaga(action) {
 
   yield put({
     type: types.SET_TREE_STATE,
-    payload: { nodes: nodesToLoad, rootIds: [parentNode.id], expandedNodes: Array.from(initialExpanded) },
+    payload: {
+      nodes: nodesToLoad,
+      rootIds: [parentNode.id],
+      expandedNodes: Array.from(initialExpanded),
+    },
   });
   yield put(actions.updateStatistics());
 }
@@ -289,15 +413,16 @@ export function* rootTreeSaga() {
 // Helper function to get all descendants of a node from cache
 function getAllDescendants(nodeId, cache) {
   const descendants = [];
+  if (!cache || nodeId == null) return descendants;
   const queue = [nodeId];
   const visited = new Set([nodeId]);
   while (queue.length > 0) {
     const currentId = queue.shift();
-    const currentNode = cache.get(currentId);
-    if (currentNode && currentNode.childrenIds) {
+    const currentNode = cache.get?.(currentId);
+    if (currentNode && Array.isArray(currentNode.childrenIds)) {
       for (const childId of currentNode.childrenIds) {
         if (!visited.has(childId)) {
-          const childNode = cache.get(childId);
+          const childNode = cache.get?.(childId);
           if (childNode) {
             descendants.push(childNode);
             queue.push(childId);
@@ -313,10 +438,10 @@ function getAllDescendants(nodeId, cache) {
 // Helper function to lazy load children from cache (exported for components using it)
 export async function lazyLoadChildren(nodeId) {
   await new Promise((resolve) => setTimeout(resolve, 50));
-  const cache = getGlobalCache();
-  const parentNode = cache.get(nodeId);
-  if (!parentNode) return [];
+  const cache = getGlobalCache?.();
+  const parentNode = cache?.get?.(nodeId);
+  if (!parentNode || !Array.isArray(parentNode.childrenIds)) return [];
   return parentNode.childrenIds
-    .map((childId) => cache.get(childId))
-    .filter((child) => child !== undefined);
+    .map((childId) => cache.get?.(childId))
+    .filter((child) => child !== undefined && child !== null);
 }

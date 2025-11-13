@@ -1,6 +1,6 @@
 import { h } from "preact";
-import { useState } from 'react';
-import './TreeControls.css';
+import { useState } from "react";
+import "./TreeControls.css";
 
 /**
  * TreeControls - Control panel for tree operations
@@ -16,7 +16,37 @@ const TreeControls = ({
   const [expandLevel, setExpandLevel] = useState(3);
 
   const handleExpandToLevel = () => {
-    onExpandToLevel(expandLevel);
+    if (typeof onExpandToLevel === "function") {
+      onExpandToLevel(expandLevel);
+    }
+  };
+
+  // Provide fallbacks for statistics to avoid null/undefined access
+  const safeStats = {
+    totalNodes:
+      statistics && typeof statistics.totalNodes === "number"
+        ? statistics.totalNodes
+        : 0,
+    loadedNodes:
+      statistics && typeof statistics.loadedNodes === "number"
+        ? statistics.loadedNodes
+        : 0,
+    expandedNodes:
+      statistics && typeof statistics.expandedNodes === "number"
+        ? statistics.expandedNodes
+        : 0,
+    maxDepth:
+      statistics && typeof statistics.maxDepth === "number"
+        ? statistics.maxDepth
+        : 1,
+    maxWidth:
+      statistics && typeof statistics.maxWidth === "number"
+        ? statistics.maxWidth
+        : "-",
+    estimatedMemory:
+      statistics && statistics.estimatedMemory != null
+        ? statistics.estimatedMemory
+        : "-",
   };
 
   return (
@@ -26,11 +56,23 @@ const TreeControls = ({
 
         {/* Quick Actions */}
         <div className="control-buttons">
-          <button className="control-button expand-all" onClick={onExpandAll}>
+          <button
+            className="control-button expand-all"
+            onClick={
+              typeof onExpandAll === "function" ? onExpandAll : undefined
+            }
+            disabled={typeof onExpandAll !== "function"}
+          >
             📂 Expand All
           </button>
 
-          <button className="control-button collapse-all" onClick={onCollapseAll}>
+          <button
+            className="control-button collapse-all"
+            onClick={
+              typeof onCollapseAll === "function" ? onCollapseAll : undefined
+            }
+            disabled={typeof onCollapseAll !== "function"}
+          >
             📁 Collapse All
           </button>
         </div>
@@ -39,21 +81,34 @@ const TreeControls = ({
         <div className="level-control">
           <label htmlFor="expand-level">
             Expand to Level:
-            <span className="level-hint">(Max: {statistics.maxDepth})</span>
+            <span className="level-hint">(Max: {safeStats.maxDepth})</span>
           </label>
           <div className="level-input-group">
             <input
               id="expand-level"
               type="number"
               min="1"
-              max={statistics.maxDepth}
+              max={safeStats.maxDepth}
               value={expandLevel}
-              onChange={(e) => setExpandLevel(parseInt(e.target.value) || 1)}
+              onChange={(e) =>
+                setExpandLevel(
+                  // use 1 as fallback if parse fails or out of bounds
+                  (() => {
+                    const val = parseInt(e.target.value);
+                    if (isNaN(val) || val < 1) return 1;
+                    if (val > safeStats.maxDepth) return safeStats.maxDepth;
+                    return val;
+                  })()
+                )
+              }
             />
             <button
               className="control-button apply-level"
               onClick={handleExpandToLevel}
-              disabled={statistics.totalNodes === 0}
+              disabled={
+                safeStats.totalNodes === 0 ||
+                typeof onExpandToLevel !== "function"
+              }
             >
               Apply
             </button>
@@ -61,9 +116,18 @@ const TreeControls = ({
           <input
             type="range"
             min="1"
-            max={Math.max(statistics.maxDepth, 1)}
+            max={Math.max(safeStats.maxDepth, 1)}
             value={expandLevel}
-            onChange={(e) => setExpandLevel(parseInt(e.target.value))}
+            onChange={(e) =>
+              setExpandLevel(
+                (() => {
+                  const val = parseInt(e.target.value);
+                  if (isNaN(val) || val < 1) return 1;
+                  if (val > safeStats.maxDepth) return safeStats.maxDepth;
+                  return val;
+                })()
+              )
+            }
             className="level-slider"
           />
         </div>
@@ -74,27 +138,47 @@ const TreeControls = ({
           <div className="stats-list">
             <div className="stat-row">
               <span className="stat-name">Total Nodes:</span>
-              <span className="stat-val">{statistics.totalNodes.toLocaleString()}</span>
+              <span className="stat-val">
+                {safeStats.totalNodes &&
+                typeof safeStats.totalNodes.toLocaleString === "function"
+                  ? safeStats.totalNodes.toLocaleString()
+                  : "0"}
+              </span>
             </div>
             <div className="stat-row">
               <span className="stat-name">Loaded Nodes:</span>
-              <span className="stat-val">{statistics.loadedNodes.toLocaleString()}</span>
+              <span className="stat-val">
+                {safeStats.loadedNodes &&
+                typeof safeStats.loadedNodes.toLocaleString === "function"
+                  ? safeStats.loadedNodes.toLocaleString()
+                  : "0"}
+              </span>
             </div>
             <div className="stat-row">
               <span className="stat-name">Expanded Nodes:</span>
-              <span className="stat-val">{statistics.expandedNodes}</span>
+              <span className="stat-val">
+                {safeStats.expandedNodes != null ? safeStats.expandedNodes : 0}
+              </span>
             </div>
             <div className="stat-row">
               <span className="stat-name">Max Depth:</span>
-              <span className="stat-val">{statistics.maxDepth}</span>
+              <span className="stat-val">
+                {safeStats.maxDepth != null ? safeStats.maxDepth : "-"}
+              </span>
             </div>
             <div className="stat-row">
               <span className="stat-name">Max Width:</span>
-              <span className="stat-val">{statistics.maxWidth}</span>
+              <span className="stat-val">
+                {safeStats.maxWidth != null ? safeStats.maxWidth : "-"}
+              </span>
             </div>
             <div className="stat-row">
               <span className="stat-name">Memory Usage:</span>
-              <span className="stat-val">{statistics.estimatedMemory}</span>
+              <span className="stat-val">
+                {safeStats.estimatedMemory != null
+                  ? safeStats.estimatedMemory
+                  : "-"}
+              </span>
             </div>
           </div>
         </div>
