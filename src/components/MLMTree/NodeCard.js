@@ -1,21 +1,38 @@
 import { h } from "preact";
-import { memo } from 'react';
-import './NodeCard.css';
+import { memo } from "react";
+import "./NodeCard.css";
 
 /**
  * NodeCard - Visual representation of a single tree node
  * Memoized to prevent unnecessary re-renders
  */
 const NodeCard = memo(
-  ({ node, isExpanded, isLoading, hasChildren, onToggle }) => {
-    const { name, metadata, level } = node;
+  ({
+    name,
+    level,
+    metrics = {},
+    affiliateCount = 0,
+    isExpanded,
+    isLoading,
+    hasChildren,
+    onToggle,
+  }) => {
+    const formatMetric = (value) => {
+      if (value === null || value === undefined || Number.isNaN(value)) {
+        return "-";
+      }
+      return Number(value);
+    };
 
     return (
       <div
-        className={`node-card level-${level} ${isExpanded ? 'expanded' : ''}`}
+        className={`node-card level-${level} ${isExpanded ? "expanded" : ""}`}
         onClick={(e) => {
           // Only toggle if clicking on the card itself, not the expand button
-          if (e.target === e.currentTarget || e.target.closest('.node-content')) {
+          if (
+            e.target === e.currentTarget ||
+            e.target.closest(".node-content")
+          ) {
             onToggle();
           }
         }}
@@ -25,7 +42,7 @@ const NodeCard = memo(
           <button
             className="expand-button"
             onClick={onToggle}
-            aria-label={isExpanded ? 'Collapse node' : 'Expand node'}
+            aria-label={isExpanded ? "Collapse node" : "Expand node"}
             disabled={isLoading}
           >
             {isLoading ? (
@@ -42,49 +59,35 @@ const NodeCard = memo(
         <div className="node-content">
           <div className="node-header">
             <h4 className="node-name">{name}</h4>
-            {metadata.status && (
-              <span className={`status-badge status-${metadata.status}`}>
-                {metadata.status}
-              </span>
-            )}
           </div>
 
-          {/* Metadata */}
-          {metadata && (
-            <div className="node-metadata">
-              {metadata.sales !== undefined && (
-                <div className="metadata-item">
-                  <span className="metadata-label">Sales:</span>
-                  <span className="metadata-value">
-                    ${metadata.sales.toLocaleString()}
-                  </span>
-                </div>
-              )}
-
-              {metadata.directReferrals !== undefined && (
-                <div className="metadata-item">
-                  <span className="metadata-label">Direct:</span>
-                  <span className="metadata-value">{metadata.directReferrals}</span>
-                </div>
-              )}
-
-              {metadata.totalDownline !== undefined && (
-                <div className="metadata-item">
-                  <span className="metadata-label">Team:</span>
-                  <span className="metadata-value">{metadata.totalDownline}</span>
-                </div>
-              )}
-
-              {metadata.joinDate && (
-                <div className="metadata-item">
-                  <span className="metadata-label">Joined:</span>
-                  <span className="metadata-value">
-                    {new Date(metadata.joinDate).toLocaleDateString()}
-                  </span>
-                </div>
-              )}
+          <div className="node-metrics">
+            <div className="metric-item">
+              <span className="metric-label">MCR</span>
+              <span className="metric-value">
+                {formatMetric(metrics.mcr ?? metrics.MCR)}
+              </span>
             </div>
-          )}
+            <div className="metric-separator" />
+            <div className="metric-item">
+              <span className="metric-label">TR</span>
+              <span className="metric-value">
+                {formatMetric(metrics.tr ?? metrics.TR)}
+              </span>
+            </div>
+            <div className="metric-separator" />
+            <div className="metric-item">
+              <span className="metric-label">OR</span>
+              <span className="metric-value">
+                {formatMetric(metrics.or ?? metrics.OR)}
+              </span>
+            </div>
+          </div>
+
+          <div className="node-affiliates">
+            <span className="affiliates-label">Affiliates</span>
+            <span className="affiliates-value">{affiliateCount ?? 0}</span>
+          </div>
         </div>
 
         {/* Node Level Indicator */}
@@ -95,7 +98,12 @@ const NodeCard = memo(
   (prevProps, nextProps) => {
     // Custom comparison for memo optimization
     return (
-      prevProps.node.id === nextProps.node.id &&
+      prevProps.name === nextProps.name &&
+      prevProps.level === nextProps.level &&
+      prevProps.affiliateCount === nextProps.affiliateCount &&
+      prevProps.metrics?.mcr === nextProps.metrics?.mcr &&
+      prevProps.metrics?.tr === nextProps.metrics?.tr &&
+      prevProps.metrics?.or === nextProps.metrics?.or &&
       prevProps.isExpanded === nextProps.isExpanded &&
       prevProps.isLoading === nextProps.isLoading &&
       prevProps.hasChildren === nextProps.hasChildren
@@ -103,6 +111,6 @@ const NodeCard = memo(
   }
 );
 
-NodeCard.displayName = 'NodeCard';
+NodeCard.displayName = "NodeCard";
 
 export default NodeCard;

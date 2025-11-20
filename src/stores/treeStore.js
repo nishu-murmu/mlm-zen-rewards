@@ -108,9 +108,9 @@ export function useTreeStore(selector) {
     },
     [dispatch]
   );
-  const initDummy = useCallback(() => {
-    if (dispatch && actions && typeof actions.initDummy === "function") {
-      dispatch(actions.initDummy());
+  const initDownline = useCallback(() => {
+    if (dispatch && actions && typeof actions.initDownline === "function") {
+      dispatch(actions.initDownline());
     }
   }, [dispatch]);
   const clearTree = useCallback(() => {
@@ -220,7 +220,7 @@ export function useTreeStore(selector) {
       expandToLevel,
       collapseAll,
       selectNode,
-      initDummy,
+      initDownline,
       clearTree,
       updateStatistics,
       // Helpers
@@ -250,7 +250,7 @@ export function useTreeStore(selector) {
       expandToLevel,
       collapseAll,
       selectNode,
-      initDummy,
+      initDownline,
       clearTree,
       updateStatistics,
       isNodeExpanded,

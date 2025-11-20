@@ -1,8 +1,7 @@
 import { h } from "preact";
-import { memo, useCallback, useEffect } from "react";
+import { memo, useCallback } from "react";
 import { useInView } from "react-intersection-observer";
 import { useTreeStore } from "../../stores/treeStore.js";
-import { lazyLoadChildren } from "../../stores/treeStore.js";
 import NodeCard from "./NodeCard.js";
 import "./TreeNode.css";
 
@@ -59,6 +58,13 @@ const TreeNode = memo(
     }
 
     const hasChildren = node.childrenIds.length > 0;
+    const nodeMetrics = node?.metadata?.metrics || {};
+    const affiliateCount =
+      node?.metadata?.directReferrals ??
+      node?.metadata?.directRefereesCount ??
+      node?.metadata?.direct_referees_count ??
+      node?.metadata?.direct_referees ??
+      childIds.length;
 
     return (
       <div
@@ -69,7 +75,10 @@ const TreeNode = memo(
       >
         {/* Node Card */}
         <NodeCard
-          node={node}
+          name={node?.name ?? "Unknown"}
+          level={node?.level ?? level ?? 0}
+          metrics={nodeMetrics}
+          affiliateCount={affiliateCount}
           isExpanded={isExpanded}
           isLoading={isLoading}
           hasChildren={hasChildren}

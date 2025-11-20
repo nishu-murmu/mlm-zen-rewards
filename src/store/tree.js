@@ -1,6 +1,6 @@
 import { calculateTreeStatistics } from "../utils/treeStats.js";
 import { getGlobalCache } from "../services/treeCache.js";
-import { dummyNodes } from "../data/dummyTree.js";
+import { fetchDownlineTree } from "../services/downlineApi.js";
 
 // Action types
 export const types = {
@@ -15,7 +15,7 @@ export const types = {
   CLEAR_TREE: "tree/CLEAR_TREE",
   UPDATE_STATISTICS: "tree/UPDATE_STATISTICS",
   SET_PARENT_NODES: "tree/SET_PARENT_NODES",
-  INIT_DUMMY: "tree/INIT_DUMMY",
+  INIT_DOWNLINE: "tree/INIT_DOWNLINE",
   LOAD_CHILDREN_REQUEST: "tree/LOAD_CHILDREN_REQUEST",
   LOAD_CHILDREN_START: "tree/LOAD_CHILDREN_START",
   LOAD_CHILDREN_FINISH: "tree/LOAD_CHILDREN_FINISH",
@@ -38,7 +38,7 @@ export const actions = {
   clearTree: () => ({ type: types.CLEAR_TREE }),
   updateStatistics: () => ({ type: types.UPDATE_STATISTICS }),
   setParentNodes: (nodes) => ({ type: types.SET_PARENT_NODES, payload: nodes }),
-  initDummy: () => ({ type: types.INIT_DUMMY }),
+  initDownline: () => ({ type: types.INIT_DOWNLINE }),
   loadChildren: (nodeId) => ({
     type: types.LOAD_CHILDREN_REQUEST,
     payload: nodeId,
@@ -286,16 +286,33 @@ export function treeReducer(state = initialState, action) {
 // Sagas
 import { put, takeEvery, select, call, all } from "redux-saga/effects";
 
-export function* initDummySaga() {
+export function* initDownlineSaga() {
   const cache = getGlobalCache?.();
-  cache?.clear?.();
-  cache?.setMany?.(dummyNodes);
-  const parentNodes = Array.isArray(dummyNodes)
-    ? dummyNodes.filter((n) => n && n.parentId === null)
-    : [];
-  yield put(actions.setParentNodes(parentNodes));
-  yield put(actions.setActiveParent(null));
-  yield put(actions.updateStatistics());
+  try {
+    cache?.clear?.();
+    const { nodes = [], rootIds = [] } =
+      (yield call(fetchDownlineTree)) || {};
+    if (Array.isArray(nodes) && nodes.length > 0) {
+      cache?.setMany?.(nodes);
+    }
+    const parentNodes = Array.isArray(nodes)
+      ? nodes.filter((node) => node && node.parentId === null)
+      : [];
+    yield put(actions.setParentNodes(parentNodes));
+    if (Array.isArray(rootIds) && rootIds.length > 0) {
+      yield put(actions.setActiveParent(rootIds[0]));
+    } else if (parentNodes.length > 0) {
+      yield put(actions.setActiveParent(parentNodes[0].id));
+    } else {
+      yield put(actions.setActiveParent(null));
+    }
+  } catch (error) {
+    console.error("Failed to initialize downline tree", error);
+    yield put(actions.setParentNodes([]));
+    yield put(actions.setActiveParent(null));
+  } finally {
+    yield put(actions.updateStatistics());
+  }
 }
 
 export function* expandNodeSaga(action) {
@@ -403,7 +420,7 @@ export function* setActiveParentSaga(action) {
 
 export function* rootTreeSaga() {
   yield all([
-    takeEvery(types.INIT_DUMMY, initDummySaga),
+    takeEvery(types.INIT_DOWNLINE, initDownlineSaga),
     takeEvery(types.SET_ACTIVE_PARENT, setActiveParentSaga),
     takeEvery(types.EXPAND_NODE, expandNodeSaga),
     takeEvery(types.LOAD_CHILDREN_REQUEST, loadChildrenSaga),
