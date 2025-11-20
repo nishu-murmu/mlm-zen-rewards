@@ -19,6 +19,13 @@ const TreeNode = memo(
     // Get child IDs from the node itself (stable reference)
     const childIds = node?.childrenIds || [];
 
+    const expectedChildCount =
+      childIds.length ||
+      node?.metadata?.directReferrals ||
+      node?.metadata?.totalDownline ||
+      node?.metadata?.total_downline_count ||
+      0;
+
     // Intersection observer for lazy loading
     const { ref, inView } = useInView({
       threshold: 0.1,
@@ -27,9 +34,11 @@ const TreeNode = memo(
 
     // Check if children are loaded in the store
     const childrenLoaded = useTreeStore((state) => {
-      if (!node || childIds.length === 0) return true;
-      // Check if at least one child is loaded
-      return childIds.some((childId) => state.nodes.has(childId));
+      if (!node) return true;
+      if (!Array.isArray(childIds) || childIds.length === 0) {
+        return expectedChildCount === 0;
+      }
+      return childIds.every((childId) => state.nodes.has(childId));
     });
 
     // Lazy load children when node comes into view and is expanded
@@ -57,12 +66,12 @@ const TreeNode = memo(
       return null;
     }
 
-    const hasChildren = node.childrenIds.length > 0;
+    const hasChildren = expectedChildCount > 0;
     const nodeMetrics = node?.metadata?.metrics || {};
     const affiliateCount =
       node?.metadata?.directReferrals ??
       node?.metadata?.directRefereesCount ??
-      node?.metadata?.direct_referees_count ??
+      node?.metadata?.total_downline_count ??
       node?.metadata?.direct_referees ??
       childIds.length;
 
@@ -100,11 +109,7 @@ const TreeNode = memo(
                   />
                 ))}
               </div>
-            ) : (
-              <div className="loading-placeholder">
-                <span className="loading-spinner">Loading children...</span>
-              </div>
-            )}
+            ) : null}
           </div>
         )}
       </div>

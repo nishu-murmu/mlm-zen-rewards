@@ -36,38 +36,46 @@ function buildEndpoint() {
 const DOWNLINE_URL = buildEndpoint();
 
 export async function fetchDownlineTree(options = {}) {
-  const { signal } = options;
-  const myHeaders = new Headers();
-  myHeaders.append(
-    "Authorization",
-    "Bearer 2147|n46kopqRzTD336NjSqnlrPRvRBex51xtS5Dwb956"
-  );
-  myHeaders.append(
-    "Cookie",
-    "XSRF-TOKEN=eyJpdiI6IkhFdHp5R2ZWektiL2JkU3ZxOVE0OWc9PSIsInZhbHVlIjoiSmhjcEd2N1VsWXh1N2xhVlp0ZkVVQzhqek9uQjI5cHgwRXh4TlBUVE1vSWVZcTdRSmY3c0EyemphQWRDK05yZ2V1NCtYc09BWWpJdWUxOFB0MVJzK2d4Z2VhOGEwdS80eXJvY1cyNzFUUEtNNFg3SGw5V1F1TklUVzdHNzN6aDciLCJtYWMiOiI1NTVkZjg3ODc2NTY0YmE1ZTU5YTZlMDI2YWVkMjM0ZjIwNGU2Mzc2NDc4MWFmM2EzMzNmNTVlZjViOGU3ZDk5IiwidGFnIjoiIn0%3D; ins_sess=eyJpdiI6Iml1OXdkMVo4TTJuMVhXRFAyelplMUE9PSIsInZhbHVlIjoiMG9zUGZydXdCS0hoS213K3d2RU5LRWZ1REF6MktJOTllNjFCRkdYNERLZzFBZldGclArUE4yRmRBV2cyRkRLMkZFS0F2Y3RjL1N5eXlzUkw1TVFZa3RLV1pKaVVCc21jblZxSTkzN0V3a2pkODJDTlZ6OENJV094dVlrYk50QmMiLCJtYWMiOiIzNTlkNmM1N2YxZTI0MzE5YThlNDM5NjY0NzJkZjkzMGU3YTA0MzlhOTk0NTkyMTA3ZWMwMzlmMTgxZjg4MmFmIiwidGFnIjoiIn0%3D; loc_address=eyJpdiI6IkI4WTJQSGh5Y1pLTlRXcWRPZzVkNnc9PSIsInZhbHVlIjoiL003cHdlUFRJWjRFWFdhOTFGVXdZcG9wYTVQNUlOT1FoOUJCOU5maUJWZ1hBVEd5OFFBZkZRVXJ6QWJPVlZWbzZiTTZ4V1IvMmljTi9vUUtsaHAwTWc9PSIsIm1hYyI6IjI1ZGFjNWVmNWJiOWI1NzE0MDQ4Y2VjMThmODRkMjA3MDNiM2FkNmIxMDA2YTQzOTBlZjRlZTI3YWQ2Y2E0NGYiLCJ0YWciOiIifQ%3D%3D; loc_country_code=eyJpdiI6IjIyTjRHd1J2ZC9aZGNjWFZMN2N3eVE9PSIsInZhbHVlIjoiSURnUzZzYWtHeDNYVFVvTHBrU2ZHL1RGNFVuRVhFRlJrU3NGd2VvRzkzZWtGVlpEaXFLMTVMQ1pHYUlHckJScSIsIm1hYyI6IjcyODQzNmVmNWY2OGRhMGExZWNlM2Y4ZmVjNjI3YjNkZDg4NjNmOWM0OGE1ZmNmMDczYmVjZjdjZjgwNjM4NDYiLCJ0YWciOiIifQ%3D%3D; loc_latitude=eyJpdiI6IlBPQ2NHL2JONi9IVG5uTFlsT0Yxbnc9PSIsInZhbHVlIjoiL2Zyc1NkdHY4MU1uVERnNmdVS0NXVUlzZXpuZWwyZkVEeTdoUVdud1U0Q0dGY2xBTm82eXFKRnVVN3lWRlVIWCIsIm1hYyI6ImM0YjhiMGJiMzE1N2VkNGNhY2FhOTJhOTMzM2I0Mzg1NGEyZDM1MzU0YzA1NjE2NTk1ZDdkZGMzYzA3NmQxZTgiLCJ0YWciOiIifQ%3D%3D; loc_longitude=eyJpdiI6IlZPdFpMRjI4US9pUnc3UFh2N09VNHc9PSIsInZhbHVlIjoiZGV4eGJ4QjZyRVBqVVNrd2lLSWhmekd0RE5PU0tIbVcxZmJKVzVHRmRES2hOWC9UNFhNa3UvQ3N3NGc1Q0gyNyIsIm1hYyI6IjJhMjRhNmRlOGRiMDE3M2FkNTFhZjk4Yjg5YWU2ZmQ4N2IyZjdmOWE0OTk2NGI1MzYyYjZjNzUyYjhlMTRmNzkiLCJ0YWciOiIifQ%3D%3D; location=eyJpdiI6IlQ1V0FBOFBEN1Q0MlNPaG9zbklEV1E9PSIsInZhbHVlIjoiQk9taUdZOXBCOHE2dzd1SS9nVkw3TXJlWGpndnB0V213UGtFL1lmYjZlVHAvempaSzVGcVpsTVE0bnFWRlNFRUY2NGIvYjNmS2F6OTV5TitUS3U4OTNMUzRSS2k3c3JndHJOamxBV3ExYVBOb2o5VlBiTnQwWFBwSG5nclBHTUk0MVlXWGdTUDA2K05jNElleEl4Rngwd2hUVzdJdFJtSU8ydGtKaEFXeTZSbmE4NVdhcHlnYWczVmJPczBhMkpuQ3UzOWpZeUZ2Yk9YbENrSldEU09CMk5kazBnN2ZEU3ZnMGJ6MWdYQy84RVAzMnVZS2tzZlVvbyt2V0RJODU4eSIsIm1hYyI6ImQ2MjE0M2Q5MTMzZDI4NGJjMDU0ZmQ2Nzg3MWQ0ZmQ1Yjg2MmVkMmJiOWFhZWQyOTcxMTY1OGIxMzk3YWE2OGIiLCJ0YWciOiIifQ%3D%3D"
-  );
+  const {
+    signal,
+    userId,
+    includeRoot = !userId,
+    levelOffset = 0,
+    targetRootId = userId ? String(userId) : null,
+  } = options;
 
-  const requestOptions = {
+  const url = new URL(DOWNLINE_URL);
+  if (userId !== undefined && userId !== null && userId !== "") {
+    url.searchParams.set("user_id", userId);
+  }
+
+  const response = await fetch(url.toString(), {
     method: "GET",
-    headers: myHeaders,
-    redirect: "follow",
-  };
+    signal,
+  });
 
-  const response = await fetch(
-    "https://api.myzenrewards.com/api/downline",
-    requestOptions
-  )
-    .then((response) => response.json())
-    .then((result) => result)
-    .catch((error) => console.error(error));
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(
+      `Downline request failed with status ${response.status}: ${text}`
+    );
+  }
 
-  const actualData = normalizeDownlinePayload(response);
+  const json = await response.json();
+
+  const actualData = normalizeDownlinePayload(json, {
+    skipRoot: !includeRoot,
+    levelOffset,
+    targetRootId,
+  });
   return actualData;
 }
 
-export function normalizeDownlinePayload(payload) {
+export function normalizeDownlinePayload(payload, options = {}) {
   const nodes = [];
   const visited = new Set();
+  const { skipRoot = false, levelOffset = 0, targetRootId = null } = options;
+  let firstNodeId = null;
 
   function ensureStringId(id) {
     if (id === null || id === undefined) return null;
@@ -112,7 +120,7 @@ export function normalizeDownlinePayload(payload) {
         or: Number(metrics?.or ?? 0),
       },
       directReferrals:
-        user?.direct_referees_count ??
+        user?.total_downline_count ??
         (Array.isArray(user?.direct_referees)
           ? user.direct_referees.length
           : childIds.length),
@@ -132,6 +140,7 @@ export function normalizeDownlinePayload(payload) {
     if (!id || visited.has(id)) return;
 
     visited.add(id);
+    if (!firstNodeId) firstNodeId = id;
     const directRefs = Array.isArray(user.direct_referees)
       ? user.direct_referees
       : [];
@@ -143,7 +152,7 @@ export function normalizeDownlinePayload(payload) {
       id,
       name: buildName(user),
       parentId: parentId ?? null,
-      level,
+      level: (typeof level === "number" ? level : 0) + levelOffset,
       childrenIds: childIds,
       metadata: buildMetadata(user, childIds),
     });
@@ -162,8 +171,8 @@ export function normalizeDownlinePayload(payload) {
       ...rootUser,
       direct_referees: downline,
       direct_referees_count:
-        dataSection.total_direct_referees ??
-        rootUser.direct_referees_count ??
+        dataSection.total_downline_count ??
+        rootUser.total_downline_count ??
         downline.length,
       has_downline:
         rootUser.has_downline !== undefined
@@ -179,5 +188,20 @@ export function normalizeDownlinePayload(payload) {
     .filter((node) => node.parentId === null)
     .map((node) => node.id);
 
-  return { nodes, rootIds };
+  const effectiveRootId = targetRootId || firstNodeId;
+
+  let filteredNodes = nodes;
+  let filteredRootIds = rootIds;
+  if (skipRoot && effectiveRootId) {
+    filteredNodes = nodes.filter((node) => node.id !== effectiveRootId);
+    filteredRootIds = filteredNodes
+      .filter((node) => node.parentId === null)
+      .map((node) => node.id);
+  }
+
+  return {
+    nodes: filteredNodes,
+    rootIds: filteredRootIds,
+    rootId: effectiveRootId,
+  };
 }

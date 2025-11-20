@@ -54,7 +54,7 @@ const initialState = {
   expandedNodes: new Set(),
   loadingNodes: new Set(),
   selectedNode: null,
-  initialLevelsToShow: 3,
+  initialLevelsToShow: 2,
   maxNodesInMemory: 10000,
   statistics: {
     totalNodes: 0,
@@ -325,13 +325,24 @@ export function* expandNodeSaga(action) {
   const nodeId = action.payload;
   const state = yield select((s) => s?.tree ?? {});
   const node = state.nodes?.get?.(nodeId);
-  if (node && Array.isArray(node.childrenIds) && node.childrenIds.length > 0) {
-    const hasLoadedChildren = node.childrenIds.some?.((childId) =>
-      state.nodes?.has?.(childId)
-    );
-    if (!hasLoadedChildren) {
-      yield put(actions.loadChildren(nodeId));
-    }
+  if (!node) return;
+  const existingChildIds = Array.isArray(node.childrenIds)
+    ? node.childrenIds
+    : [];
+  const expectedChildren =
+    node.metadata?.directReferrals ??
+    node.metadata?.totalDownline ??
+    node.metadata?.total_downline_count ??
+    0;
+  const hasLoadedChildren =
+    existingChildIds.length > 0 &&
+    existingChildIds.every?.((childId) => state.nodes?.has?.(childId));
+
+  if (
+    expectedChildren > 0 &&
+    (!existingChildIds.length || !hasLoadedChildren)
+  ) {
+    yield put(actions.loadChildren(nodeId));
   }
 }
 
@@ -342,15 +353,41 @@ export function* loadChildrenSaga(action) {
     action.payload === null
   )
     return;
-  const nodeId = action.payload;
+  const nodeId = String(action.payload);
   const state = yield select((s) => s?.tree ?? {});
   if (state.loadingNodes?.has?.(nodeId)) return;
-  yield put({ type: types.LOAD_CHILDREN_START, payload: nodeId });
-  const children = yield call(lazyLoadChildren, nodeId);
-  if (Array.isArray(children) && children.length > 0) {
-    yield put(actions.addNodes(children));
+  const node = state.nodes?.get?.(nodeId);
+  if (!node) return;
+  try {
+    yield put({ type: types.LOAD_CHILDREN_START, payload: nodeId });
+    const levelOffset =
+      typeof node.level === "number" ? node.level + 1 : 1;
+    const response = yield call(fetchDownlineTree, {
+      userId: nodeId,
+      includeRoot: false,
+      levelOffset,
+      targetRootId: nodeId,
+    });
+    const fetchedNodes = Array.isArray(response?.nodes)
+      ? response.nodes
+      : [];
+    if (fetchedNodes.length > 0) {
+      const childIds = fetchedNodes
+        .filter((child) => child.parentId === nodeId)
+        .map((child) => child.id);
+      const updatedParent = {
+        ...node,
+        childrenIds: Array.from(
+          new Set([...(node.childrenIds || []), ...childIds])
+        ),
+      };
+      yield put(actions.addNodes([updatedParent, ...fetchedNodes]));
+    }
+  } catch (error) {
+    console.error("Failed to load downline children", error);
+  } finally {
+    yield put({ type: types.LOAD_CHILDREN_FINISH, payload: nodeId });
   }
-  yield put({ type: types.LOAD_CHILDREN_FINISH, payload: nodeId });
 }
 
 export function* setActiveParentSaga(action) {
