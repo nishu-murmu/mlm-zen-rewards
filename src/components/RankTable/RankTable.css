@@ -1,0 +1,180 @@
+.rank-table-container {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.rank-table-card {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  border-top: 3px solid #4caf50;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.rank-table-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.rank-table-icon {
+  font-size: 1.25rem;
+}
+
+.rank-table-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.rank-table-wrapper {
+  overflow-x: auto;
+}
+
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.rank-table thead {
+  background-color: #b4b4b4;
+}
+
+.rank-table th {
+  padding: 0.875rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+  position: relative;
+}
+
+.rank-table th:first-child {
+  padding-left: 1.5rem;
+}
+
+.rank-table th:last-child {
+  padding-right: 1.5rem;
+}
+
+.info-icon {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  cursor: help;
+  opacity: 0.7;
+}
+
+.rank-table tbody tr {
+  border-bottom: 1px solid #e0e0e0;
+  transition: background-color 0.2s ease;
+}
+
+.rank-table tbody tr:hover,
+.rank-table tbody tr.active {
+  background-color: #f0ffe3;
+  cursor: pointer;
+}
+
+.rank-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.rank-table td {
+  padding: 1rem;
+  color: #666;
+}
+
+.rank-table td:first-child {
+  padding-left: 1.5rem;
+}
+
+.rank-table td:last-child {
+  padding-right: 1.5rem;
+}
+
+.rank-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rank-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.rank-name {
+  font-weight: 500;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.rank-abbr {
+  color: #666;
+  font-weight: 400;
+}
+
+.rank-status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background-color: #4caf50/60;
+  color: #4caf50;
+  border-color: #4caf50;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.rank-value {
+  color: #4caf50;
+  font-weight: 500;
+}
+
+.rank-table-loading,
+.rank-table-error {
+  padding: 2rem;
+  text-align: center;
+  color: #666;
+}
+
+.rank-table-error {
+  color: #d32f2f;
+}
+
+@media (max-width: 768px) {
+  .rank-table {
+    font-size: 0.875rem;
+  }
+
+  .rank-table th,
+  .rank-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .rank-table th:first-child,
+  .rank-table td:first-child {
+    padding-left: 1rem;
+  }
+
+  .rank-table th:last-child,
+  .rank-table td:last-child {
+    padding-right: 1rem;
+  }
+
+  .rank-name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}

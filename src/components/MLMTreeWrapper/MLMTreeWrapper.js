@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { useEffect } from "preact/hooks";
 import MLMTree from "../MLMTree/MLMTree.js";
+import RankTable from "../RankTable/RankTable.js";
 import { useTreeStore } from "../../stores/treeStore.js";
 import "./MLMTreeWrapper.css";
 
@@ -14,6 +15,7 @@ const MLMTreeWrapper = () => {
 
   return (
     <div className="mlm-tree-wrapper">
+      <RankTable />
       <div className="wrapper-layout">
         <main className="wrapper-main">
           <MLMTree />
