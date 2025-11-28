@@ -120,27 +120,59 @@
 }
 
 /* Metadata */
-.node-metadata {
+.node-metrics {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 8px 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.metadata-item {
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+}
+
+.metric-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.metric-separator {
+  width: 1px;
+  height: 24px;
+  background: #e5e7eb;
+}
+
+.node-affiliates {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  margin-top: 8px;
+  font-size: 14px;
 }
 
-.metadata-label {
+.affiliates-label {
   color: #6b7280;
   font-weight: 500;
 }
 
-.metadata-value {
-  color: #111827;
-  font-weight: 600;
+.affiliates-value {
+  color: #10b981;
+  font-weight: 700;
 }
 
 /* Node Level Indicator */
@@ -194,7 +226,7 @@
     font-size: 14px;
   }
 
-  .metadata-item {
-    font-size: 12px;
+  .metric-item {
+    min-width: 50px;
   }
 }
